@@ -1,0 +1,27 @@
+{{ ansible_managed | comment }}
+
+[Unit]
+Description=Traefik Enterprise {{ item }}
+Documentation=https://docs.traefik.io
+After=network-online.target
+#Wants=network-online.target systemd-networkd-wait-online.service
+
+[Service]
+EnvironmentFile=-{{ traefik_env_dir }}/{{ item }}.env
+Restart=on-abnormal
+#User={{ traefik_user_name }}
+#Group={{ traefik_user_group }}
+ExecStart={{ traefik_exe_dir }}/{{ traefik_binary_name }} {% if item == "controller" %}{{ traefikee_systemd_args_controller }}{% elif item == "proxy" %}{{ traefikee_systemd_args_proxy }}{% else %}{{ traefikee_systemd_args_plugin_registry }}{% endif %}
+
+#PrivateTmp=true
+#PrivateDevices=false
+#ProtectHome=true
+#ProtectSystem=full
+#ReadWritePaths={{ traefik_install_dir }}
+#PermissionsStartOnly=true
+
+#NoNewPrivileges=true
+LimitNOFILE=16384
+
+[Install]
+WantedBy=multi-user.target

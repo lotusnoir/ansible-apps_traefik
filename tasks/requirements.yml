@@ -1,0 +1,47 @@
+---
+- name: "Install requierements"
+  ansible.builtin.package:
+    name: ["unzip", "tar"]
+    state: present
+  register: __pkg_result
+  retries: 12
+  delay: 10
+  until: __pkg_result is success
+
+- name: "Ensure user group exists"
+  ansible.builtin.group:
+    name: "{{ traefik_user_group }}"
+    gid: "{{ traefik_group_gid }}"
+    state: present
+
+- name: "Ensure user exists"
+  ansible.builtin.user:
+    name: "{{ traefik_user_name }}"
+    shell: "/usr/sbin/nologin"
+    system: true
+    uid: "{{ traefik_user_uid }}"
+    groups: "{{ traefik_user_group }}"
+    home: "{{ traefik_install_dir }}"
+    create_home: false
+
+- name: "Ensure install directory exists"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ traefik_user_name }}"
+    group: "{{ traefik_user_group }}"
+    mode: '0755'
+  with_items:
+    - "{{ traefik_dl_dir }}"
+    - "{{ traefik_exe_dir }}"
+    - "{{ traefik_log_dir }}"
+    - "{{ traefik_install_dir }}"
+    - "{{ traefik_bin_dir }}"
+    - "{{ traefik_config_dir }}"
+    - "{{ traefik_env_dir }}"
+    - "{{ traefik_extra_config_dir }}"
+    - "{{ traefik_plugins_dir }}"
+    - "{{ traefik_ssl_dir }}"
+    - "{{ traefik_tokens_dir }}"
+    - /opt/traefikee/data/controller
+    - /opt/traefikee/data/plugins-registry

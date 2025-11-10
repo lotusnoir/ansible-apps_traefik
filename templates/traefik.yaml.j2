@@ -1,0 +1,55 @@
+---
+{{ ansible_managed | comment }}
+
+entryPoints:
+  {{ traefik_config_entrypoints | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+
+{% if traefik_config_certificatesresolvers is defined and traefik_config_certificatesresolvers | length > 0 %}
+certificatesResolvers:
+  {{ traefik_config_certificatesresolvers | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}
+
+{% if traefik_config_api is defined and traefik_config_api | length > 0 %}
+api:
+  {{ traefik_config_api | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}
+
+{% if traefik_config_providers is defined and traefik_config_providers | length > 0 %}
+providers
+  {{ traefik_config_providers | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}
+
+{% if traefik_config_authsources is defined and traefik_config_authsources | length > 0 %}
+authSources:
+  {{ traefik_config_authsources | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}
+
+{% if traefik_config_stores is defined and traefik_config_stores | length > 0 %}
+stores:
+  {{ traefik_config_stores | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}
+
+{% if traefik_config_metrics is defined and traefik_config_metrics | length > 0 %}
+metrics:
+  {{ traefik_config_metrics | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}
+
+{% if traefik_config_accesslog is defined and traefik_config_accesslog | length > 0 %}
+accessLog:
+  {{ traefik_config_accesslog | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}
+
+{% if traefik_config_ping is defined and traefik_config_ping | length > 0 %}
+ping:
+  {{ traefik_config_ping | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}
+
+{% if traefik_config_pilot is defined and traefik_config_pilot | length > 0 %}
+pilot:
+  {{ traefik_config_pilot | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}
+
+{% if traefik_config_experimental is defined and traefik_config_experimental | length > 0 %}
+experimental:
+  {{ traefik_config_experimental | to_nice_yaml(indent=2, sort_keys=False)| trim | indent(2) }}
+{% endif %}

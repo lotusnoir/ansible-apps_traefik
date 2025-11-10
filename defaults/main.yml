@@ -1,0 +1,57 @@
+---
+### binary install
+traefik_binary_name: "traefikee"
+traefik_version: 2.11.0
+traefik_install_arch: linux_amd64
+traefik_install_teectl: true
+
+# traefikee_group_controller
+# traefikee_group_plugin_registry
+# traefikee_group_proxy
+
+### ownership
+traefik_user_name: "{{ traefik_binary_name }}"
+traefik_user_uid: 1500
+traefik_user_group: "{{ traefik_binary_name }}"
+traefik_group_gid: 1500
+
+traefik_exe_dir: "/usr/local/bin"
+traefik_dl_dir: "/tmp/{{ traefik_binary_name }}"
+traefik_install_dir: "/opt/{{ traefik_binary_name }}"
+traefik_config_dir: "{{ traefik_install_dir }}/config"
+traefik_log_dir: "/var/log/{{ traefik_binary_name }}"
+
+traefik_config_file: traefik.yaml
+traefik_systemd_args: "--configFile={{ traefik_config_dir }}/{{ traefik_config_file }}"
+
+# For enterprise edition only
+traefikee_role:
+  - controller
+  - plugin-registry
+  - proxy
+
+traefikee_controller_host: "127.0.0.1"
+traefikee_controller_port: 4242
+
+traefikee_teectl_commands: "setup  --output={{ traefik_ssl_dir }}/bundle.zip --force"
+
+traefik_systemd_manage: true
+traefikee_systemd_args_proxy: ""
+traefikee_systemd_args_controller: ""
+traefikee_systemd_args_plugin_registry: ""
+
+### Config file
+traefik_config_entrypoints: ""
+traefik_config_certificatesresolvers: ""
+traefik_config_providers: ""
+
+### SSL certificate
+traefik_extra_config_file: {}
+traefik_ssl_certs_file: {}
+#  - file: exemple.key
+#    content: |-
+#      xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+#  - file: exemple.pem
+#    content: |-
+#      xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+#    state: absent

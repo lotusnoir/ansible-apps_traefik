@@ -1,0 +1,123 @@
+---
+- name: "Check for traefik binary"
+  ansible.builtin.stat:
+    path: '{{ traefik_bin_dir }}/traefik-{{ traefik_version }}'
+  changed_when: false
+  register: _traefik_install
+  when: traefik_binary_name == "traefik"
+
+### Trafik
+- name: "Install traefik tasks"
+  when: 'traefik_binary_name == "traefik" and not _traefik_install.stat.exists'
+  block:
+    - name: Unarchive traefik binary
+      ansible.builtin.unarchive:
+        src: "{{ traefik_url_traefik }}"
+        dest: "{{ traefik_dl_dir }}/"
+        owner: "{{ traefik_user_name }}"
+        group: "{{ traefik_user_group }}"
+        mode: '0755'
+        remote_src: true
+        include:
+          - traefik
+
+    - name: Copy traefik
+      ansible.builtin.copy:
+        remote_src: true
+        src: "{{ traefik_dl_dir }}/traefik"
+        dest: "{{ traefik_bin_dir }}/traefik-{{ traefik_version }}"
+        owner: "{{ traefik_user_name }}"
+        group: "{{ traefik_user_group }}"
+        mode: '0755'
+
+    - name: Create a symbolic link
+      ansible.builtin.file:
+        src: "{{ traefik_bin_dir }}/traefik-{{ traefik_version }}"
+        dest: "{{ traefik_exe_dir }}/traefik"
+        owner: "{{ traefik_user_name }}"
+        group: "{{ traefik_user_group }}"
+        state: link
+
+### traefikee
+- name: "Check for traefikee binary"
+  ansible.builtin.stat:
+    path: '{{ traefik_bin_dir }}/traefikee-{{ traefik_version }}'
+  changed_when: false
+  register: _traefikee_install
+  when: traefik_binary_name == "traefikee"
+
+- name: "Install traefikee tasks"
+  when: 'traefik_binary_name == "traefikee" and not _traefikee_install.stat.exists'
+  block:
+    - name: Unarchive traefikee binary
+      ansible.builtin.unarchive:
+        src: "{{ traefik_url_traefikee }}"
+        dest: "{{ traefik_dl_dir }}/"
+        owner: "{{ traefik_user_name }}"
+        group: "{{ traefik_user_group }}"
+        mode: '0755'
+        remote_src: true
+        include:
+          - traefikee
+
+    - name: Copy traefikee
+      ansible.builtin.copy:
+        remote_src: true
+        src: "{{ traefik_dl_dir }}/traefikee"
+        dest: "{{ traefik_bin_dir }}/traefikee-{{ traefik_version }}"
+        owner: "{{ traefik_user_name }}"
+        group: "{{ traefik_user_group }}"
+        mode: '0755'
+
+    - name: Create a symbolic link
+      ansible.builtin.file:
+        src: "{{ traefik_bin_dir }}/traefikee-{{ traefik_version }}"
+        dest: "{{ traefik_exe_dir }}/traefikee"
+        owner: "{{ traefik_user_name }}"
+        group: "{{ traefik_user_group }}"
+        state: link
+
+### teectl
+- name: "Check for teectl binary"
+  ansible.builtin.stat:
+    path: '{{ traefik_bin_dir }}/teectl-{{ traefik_version }}'
+  changed_when: false
+  register: _teectl_install
+  when: traefik_install_teectl | bool
+
+- name: "Install teectl tasks"
+  when: 'traefik_install_teectl | bool and not _teectl_install.stat.exists'
+  block:
+    - name: Unarchive teectl binary
+      ansible.builtin.unarchive:
+        src: "{{ traefik_url_teectl }}"
+        dest: "{{ traefik_dl_dir }}/"
+        owner: "{{ traefik_user_name }}"
+        group: "{{ traefik_user_group }}"
+        mode: '0755'
+        remote_src: true
+        include:
+          - teectl
+
+    - name: Copy teectl
+      ansible.builtin.copy:
+        remote_src: true
+        src: "{{ traefik_dl_dir }}/teectl"
+        dest: "{{ traefik_bin_dir }}/teectl-{{ traefik_version }}"
+        owner: "{{ traefik_user_name }}"
+        group: "{{ traefik_user_group }}"
+        mode: '0755'
+
+    - name: Create a symbolic link
+      ansible.builtin.file:
+        src: "{{ traefik_bin_dir }}/teectl-{{ traefik_version }}"
+        dest: "{{ traefik_exe_dir }}/teectl"
+        owner: "{{ traefik_user_name }}"
+        group: "{{ traefik_user_group }}"
+        state: link
+
+    - name: Create bundle.zip
+      ansible.builtin.command: "{{ traefik_exe_dir }}/teectl {{ traefikee_teectl_commands }}"
+      args:
+        chdir: "{{ traefik_config_dir }}"
+      changed_when: false

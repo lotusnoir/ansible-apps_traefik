@@ -1,0 +1,11 @@
+---
+traefik_url_traefik: "https://github.com/traefik/traefik/releases/download/v{{ traefik_version }}/traefik_v{{ traefik_version }}_{{ traefik_install_arch }}.tar.gz"
+traefik_url_traefikee: "https://traefikee.s3.amazonaws.com/binaries/v{{ traefik_version }}/traefikee_v{{ traefik_version }}_{{ traefik_install_arch }}.tar.gz"
+traefik_url_teectl: "https://traefikee.s3.amazonaws.com/binaries/v{{ traefik_version }}/teectl_v{{ traefik_version }}_{{ traefik_install_arch }}.tar.gz"
+
+traefik_bin_dir: "{{ traefik_install_dir }}/bin"
+traefik_extra_config_dir: "{{ traefik_config_dir }}/conf.d/"
+traefik_env_dir: "{{ traefik_config_dir }}/env"
+traefik_plugins_dir: "{{ traefik_config_dir }}/plugins"
+traefik_ssl_dir: "{{ traefik_config_dir }}/ssl"
+traefik_tokens_dir: "{{ traefik_config_dir }}/tokens"

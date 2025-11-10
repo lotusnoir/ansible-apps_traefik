@@ -1,0 +1,107 @@
+---
+- name: "Include requirements"
+  ansible.builtin.include_tasks: "requirements.yml"
+
+- name: "Include binaries install"
+  ansible.builtin.include_tasks: "binaries.yml"
+
+- name: "Include configuration"
+  ansible.builtin.include_tasks: "config.yml"
+
+- name: "Create systemd init for traefik"
+  ansible.builtin.template:
+    src: "traefik.service.j2"
+    dest: "/etc/systemd/system/traefik.service"
+    mode: '0644'
+  when: traefik_binary_name == "traefik"
+  notify: Restart traefik
+
+- name: "Create systemd init for traefikee"
+  ansible.builtin.template:
+    src: "traefikee.service.j2"
+    dest: "/etc/systemd/system/traefik-{{ item }}.service"
+    mode: '0644'
+  loop: "{{ traefikee_role }}"
+  when: traefik_binary_name == "traefikee"
+  notify: "Restart traefik-{{ item }}"
+
+### starting
+- name: "Ensure traefik service is enabled and running"
+  ansible.builtin.systemd:
+    name: traefik
+    state: started
+    enabled: true
+    daemon_reload: true
+  when:
+    - traefik_binary_name == "traefik"
+    - traefik_systemd_manage | bool
+
+- name: "Start traefikee-controller"
+  ansible.builtin.systemd:
+    name: "traefik-controller"
+    state: started
+    enabled: true
+    daemon_reload: true
+  when:
+    - traefik_binary_name == "traefikee"
+    - '"controller" in traefikee_role'
+    - traefik_systemd_manage | bool
+
+- name: "Retreive Proxy token"
+  ansible.builtin.shell: |
+    set -o pipefail
+    traefikee tokens | grep 'TRAEFIKEE_PROXY_TOKEN' | cut -d '=' -f2
+  args:
+    executable: /usr/bin/bash
+  register: _proxy_token
+  changed_when: false
+  delegate_to: "{{ traefikee_controller_host }}"
+  when:
+    - traefik_binary_name == "traefikee"
+    - '"proxy" in traefikee_role'
+
+- name: "Create file with proxy token"
+  ansible.builtin.copy:
+    dest: "{{ traefik_tokens_dir }}/proxy"
+    content: "{{ _proxy_token.stdout }}"
+    owner: "{{ traefik_user_name }}"
+    group: "{{ traefik_user_group }}"
+    mode: '0644'
+  when:
+    - traefik_binary_name == "traefikee"
+    - '"proxy" in traefikee_role'
+
+### proxy must starts after controller
+- name: Check if controller is available
+  ansible.builtin.wait_for:
+    host: "{{ traefikee_controller_host }}"
+    port: "{{ traefikee_controller_port }}"
+    state: started
+    delay: 0               # No wait before first check (sec)
+    timeout: 3             # Stop checking after timeout (sec)
+  failed_when: false
+  when:
+    - traefik_binary_name == "traefikee"
+    - 'not "controller" in traefikee_role'
+
+- name: "Start traefikee-plugin"
+  ansible.builtin.systemd:
+    name: "traefik-plugin-registry"
+    state: started
+    enabled: true
+    daemon_reload: true
+  when:
+    - traefik_binary_name == "traefikee"
+    - '"plugin-registry" in traefikee_role'
+    - traefik_systemd_manage | bool
+
+- name: "Start traefikee-proxy"
+  ansible.builtin.systemd:
+    name: "traefik-proxy"
+    state: started
+    enabled: true
+    daemon_reload: true
+  when:
+    - traefik_binary_name == "traefikee"
+    - '"proxy" in traefikee_role'
+    - traefik_systemd_manage | bool

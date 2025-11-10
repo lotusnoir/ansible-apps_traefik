@@ -1,0 +1,36 @@
+---
+- name: Restart traefik
+  ansible.builtin.systemd:
+    name: traefik
+    state: restarted
+    enabled: true
+    daemon_reload: true
+  when:
+    - traefik_systemd_manage | bool
+
+- name: Restart traefik-proxy
+  ansible.builtin.systemd:
+    name: traefik-proxy
+    state: restarted
+    enabled: true
+    daemon_reload: true
+  when:
+    - traefik_systemd_manage | bool
+
+- name: Restart traefik-controller
+  ansible.builtin.systemd:
+    name: traefik-controller
+    state: restarted
+    enabled: true
+    daemon_reload: true
+  when:
+    - traefik_systemd_manage | bool
+
+- name: Restart traefik-plugin-registry
+  ansible.builtin.systemd:
+    name: traefik-plugin-registry
+    state: restarted
+    enabled: true
+    daemon_reload: true
+  when:
+    - traefik_systemd_manage | bool
